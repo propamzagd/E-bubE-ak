@@ -10,6 +10,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Zip'i aç
+        run: |
+          unzip -q BursaRay3D-proje.zip
+          ls -la
+          if [ -d BursaRay3D-proje ]; then mv BursaRay3D-proje/* .; fi
+          ls -la
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -19,6 +26,7 @@ jobs:
           cd web
           npm install
           npm run build
+          mkdir -p ../android/app/src/main/assets/
           cp dist/index.html dist/game.js ../android/app/src/main/assets/
 
       - uses: actions/setup-java@v4
@@ -46,4 +54,3 @@ jobs:
         with:
           name: BursaRay3D-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
