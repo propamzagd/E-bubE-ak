@@ -1,32 +1,49 @@
-name: Android APK Build
+name: APK Derle
 
 on:
   push:
-    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-    - name: Kodu Çek
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-    - name: JDK 17 Kur
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-    - name: gradlew'e izin ver
-      run: chmod +x gradlew
+      - name: Web oyununu derle ve Android assets'e kopyala
+        run: |
+          cd web
+          npm install
+          npm run build
+          cp dist/index.html dist/game.js ../android/app/src/main/assets/
 
-    - name: APK Derle
-      run: ./gradlew assembleDebug
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-    - name: APK'yi Kaydet
-      uses: actions/upload-artifact@v4
-      with:
-        name: benim-apk
-        path: app/build/outputs/apk/debug/app-debug.apk
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Gradle wrapper olustur (yoksa)
+        working-directory: android
+        run: |
+          if [ ! -f gradlew ]; then gradle wrapper --gradle-version 8.9; fi
+          chmod +x gradlew
+
+      - name: APK derle
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BursaRay3D-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
