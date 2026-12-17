@@ -22,7 +22,12 @@ jobs:
           for z in _dl/BursaRay3D-proje*.zip; do if [ -f "$z" ]; then cp "$z" BursaRay3D-proje.zip; echo "zip Release'ten alindi: $z"; break; fi; done
           ls -la
           unzip -q -o BursaRay3D-proje.zip
-          if [ -d BursaRay3D-proje ]; then mv BursaRay3D-proje/* .; fi
+          find . -maxdepth 3 -not -path './.git*' -not -path './_dl*' | head -60
+          P=$(find . -type f -path '*/web/package.json' -not -path '*/node_modules/*' -not -path './_*' | head -1)
+          echo "package.json yeri: $P"
+          if [ -z "$P" ]; then echo "HATA: zip icinde web/package.json yok"; exit 1; fi
+          R=$(dirname "$(dirname "$P")")
+          if [ "$R" != "." ]; then cp -a "$R"/. .; fi
           mkdir -p web/models
           cp -f _model/* web/models/ 2>/dev/null || true
           ls -la web web/models
