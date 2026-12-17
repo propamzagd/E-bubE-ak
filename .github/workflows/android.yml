@@ -10,47 +10,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Release'ten zip ve modeli indir, zip'i aç
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Zip'i aç
         run: |
-          mkdir -p _model _dl
-          gh release download --repo "${{ github.repository }}" --pattern '*.fbx' --pattern '*.glb' --pattern '*.zip' --dir _dl || echo "Release'ten indirilemedi"
-          ls -la _dl
-          for f in _dl/*.fbx; do if [ -f "$f" ]; then cp "$f" _model/greencity.fbx; echo "model bulundu: $f"; break; fi; done
-          for f in _dl/*.glb; do if [ -f "$f" ]; then cp "$f" _model/greencity.glb; echo "model bulundu: $f"; break; fi; done
-          for z in _dl/BursaRay3D-proje*.zip; do if [ -f "$z" ]; then cp "$z" BursaRay3D-proje.zip; echo "zip Release'ten alindi: $z"; break; fi; done
+          unzip -q BursaRay3D-proje.zip
           ls -la
-          unzip -q -o BursaRay3D-proje.zip
-          find . -maxdepth 3 -not -path './.git*' -not -path './_dl*' | head -60
-          P=$(find . -type f -path '*/web/package.json' -not -path '*/node_modules/*' -not -path './_*' | head -1)
-          echo "package.json yeri: $P"
-          if [ -z "$P" ]; then echo "HATA: zip icinde web/package.json yok"; exit 1; fi
-          R=$(dirname "$(dirname "$P")")
-          if [ "$R" != "." ]; then cp -a "$R"/. .; fi
-          mkdir -p web/models
-          cp -f _model/* web/models/ 2>/dev/null || true
-          ls -la web web/models
-
-      - name: Modeli küçült (FBX -> küçük GLB)
-        run: |
-          cd web/models
-          if [ -f greencity.fbx ] || [ -f greencity.glb ]; then
-            npm i --prefix /tmp/tools fbx2gltf @gltf-transform/cli
-            TB=/tmp/tools/node_modules
-            if [ -f greencity.fbx ]; then
-              chmod +x $TB/fbx2gltf/bin/Linux/FBX2glTF
-              ($TB/fbx2gltf/bin/Linux/FBX2glTF --binary -i greencity.fbx -o gc_raw && mv gc_raw.glb greencity.glb) || echo "FBX cevrilemedi"
-              rm -f greencity.fbx
-            fi
-            if [ -f greencity.glb ]; then
-              ($TB/.bin/gltf-transform optimize greencity.glb gc_small.glb --compress false --simplify-ratio 0.15 --simplify-error 0.01 --texture-compress webp --texture-size 1024 && mv gc_small.glb greencity.glb) || echo "Kucultulemedi"
-            fi
-            ls -la
-            S=$(stat -c%s greencity.glb 2>/dev/null || echo 0)
-            echo "Model boyutu: $S"
-            if [ "$S" -gt 31457280 ]; then echo "Model hala cok buyuk, atlandi"; rm -f greencity.glb; fi
-          fi
+          if [ -d BursaRay3D-proje ]; then mv BursaRay3D-proje/* .; fi
+          ls -la
 
       - uses: actions/setup-node@v4
         with:
