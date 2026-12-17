@@ -10,21 +10,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Zip'i aç
+      - name: Release'ten zip ve modeli indir, zip'i aç
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p _model
-          gh release download --repo "${{ github.repository }}" --pattern 'greencity.*' --dir _model || echo "Release'te model yok"
-          for f in greencity.glb greencity.fbx; do
-            if [ -f "$f" ]; then cp "$f" _model/; echo "model bulundu: $f"; fi
-          done
-          unzip -q -o BursaRay3D-proje.zip
+          mkdir -p _model _dl
+          gh release download --repo "${{ github.repository }}" --pattern '*.fbx' --pattern '*.glb' --pattern '*.zip' --dir _dl || echo "Release'ten indirilemedi"
+          ls -la _dl
+          for f in _dl/*.fbx; do if [ -f "$f" ]; then cp "$f" _model/greencity.fbx; echo "model bulundu: $f"; break; fi; done
+          for f in _dl/*.glb; do if [ -f "$f" ]; then cp "$f" _model/greencity.glb; echo "model bulundu: $f"; break; fi; done
+          for z in _dl/BursaRay3D-proje*.zip; do if [ -f "$z" ]; then cp "$z" BursaRay3D-proje.zip; echo "zip Release'ten alindi: $z"; break; fi; done
           ls -la
+          unzip -q -o BursaRay3D-proje.zip
           if [ -d BursaRay3D-proje ]; then mv BursaRay3D-proje/* .; fi
           mkdir -p web/models
           cp -f _model/* web/models/ 2>/dev/null || true
-          ls -la web/models
+          ls -la web web/models
 
       - name: Modeli küçült (FBX -> küçük GLB)
         run: |
