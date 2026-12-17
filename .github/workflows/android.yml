@@ -11,8 +11,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Zip'i aç
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p _model
+          gh release download --repo "${{ github.repository }}" --pattern 'greencity.*' --dir _model || echo "Release'te model yok"
           for f in greencity.glb greencity.fbx; do
             if [ -f "$f" ]; then cp "$f" _model/; echo "model bulundu: $f"; fi
           done
@@ -22,6 +25,26 @@ jobs:
           mkdir -p web/models
           cp -f _model/* web/models/ 2>/dev/null || true
           ls -la web/models
+
+      - name: Modeli küçült (FBX -> küçük GLB)
+        run: |
+          cd web/models
+          if [ -f greencity.fbx ] || [ -f greencity.glb ]; then
+            npm i --prefix /tmp/tools fbx2gltf @gltf-transform/cli
+            TB=/tmp/tools/node_modules
+            if [ -f greencity.fbx ]; then
+              chmod +x $TB/fbx2gltf/bin/Linux/FBX2glTF
+              ($TB/fbx2gltf/bin/Linux/FBX2glTF --binary -i greencity.fbx -o gc_raw && mv gc_raw.glb greencity.glb) || echo "FBX cevrilemedi"
+              rm -f greencity.fbx
+            fi
+            if [ -f greencity.glb ]; then
+              ($TB/.bin/gltf-transform optimize greencity.glb gc_small.glb --compress false --simplify-ratio 0.15 --simplify-error 0.01 --texture-compress webp --texture-size 1024 && mv gc_small.glb greencity.glb) || echo "Kucultulemedi"
+            fi
+            ls -la
+            S=$(stat -c%s greencity.glb 2>/dev/null || echo 0)
+            echo "Model boyutu: $S"
+            if [ "$S" -gt 31457280 ]; then echo "Model hala cok buyuk, atlandi"; rm -f greencity.glb; fi
+          fi
 
       - uses: actions/setup-node@v4
         with:
