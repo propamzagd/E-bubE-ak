@@ -12,10 +12,16 @@ jobs:
 
       - name: Zip'i aç
         run: |
-          unzip -q BursaRay3D-proje.zip
+          mkdir -p _model
+          for f in greencity.glb greencity.fbx; do
+            if [ -f "$f" ]; then cp "$f" _model/; echo "model bulundu: $f"; fi
+          done
+          unzip -q -o BursaRay3D-proje.zip
           ls -la
           if [ -d BursaRay3D-proje ]; then mv BursaRay3D-proje/* .; fi
-          ls -la
+          mkdir -p web/models
+          cp -f _model/* web/models/ 2>/dev/null || true
+          ls -la web/models
 
       - uses: actions/setup-node@v4
         with:
@@ -52,3 +58,4 @@ jobs:
         with:
           name: BursaRay3D-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
