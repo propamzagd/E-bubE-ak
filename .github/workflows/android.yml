@@ -49,7 +49,7 @@ jobs:
             ls -la
             S=$(stat -c%s greencity.glb 2>/dev/null || echo 0)
             echo "Model boyutu: $S"
-            if [ "$S" -gt 31457280 ]; then echo "Model hala cok buyuk, atlandi"; rm -f greencity.glb; fi
+            if [ "$S" -gt 62914560 ]; then echo "Model 60 MB ustu, atlandi"; rm -f greencity.glb; fi
           fi
 
       - uses: actions/setup-node@v4
