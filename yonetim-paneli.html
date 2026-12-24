@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BursaRay yönetim</title>
+<style>
+:root{--bg:#0e1a22;--card:#162832;--line:#2a4352;--tx:#eaf2f6;--mu:#8fa8b5;--ok:#12a050;--bad:#d9453b;--wr:#e6a817}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:14px;max-width:760px;margin:auto}
+h1{font-size:19px;margin:6px 0 14px}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+input[type=text],input[type=password],input[type=email],input[type=number],textarea,select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b141a;color:var(--tx);font:inherit}
+textarea{min-height:64px}
+button{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;color:#fff;background:#33505f;cursor:pointer}
+button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.wr{background:var(--wr);color:#111}button.sm{padding:6px 10px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.on{background:#12a05033;color:#5fe39a}.off{background:#d9453b33;color:#ff8f87}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mu);font-weight:600}.mu{color:var(--mu);font-size:12px}
+#msg{position:fixed;left:14px;right:14px;bottom:14px;background:#000d;border:1px solid var(--line);padding:12px;border-radius:12px;display:none;z-index:9}
+.big{font-size:28px;font-weight:800}
+</style></head><body>
+<h1>🚆 BursaRay yönetim paneli</h1>
+
+<div id="login" class="card">
+  <h2>Giriş</h2>
+  <label>E-posta</label><input id="em" type="email" autocomplete="username">
+  <label>Şifre</label><input id="pw" type="password" autocomplete="current-password">
+  <div style="margin-top:12px"><button class="ok" onclick="login()">Giriş yap</button></div>
+</div>
+
+<div id="app" style="display:none">
+  <div class="card">
+    <div class="row"><div><div class="mu">Şu an oyunda (son 3 dk)</div><div class="big" id="onl">–</div></div>
+    <div><div class="mu">Toplam kayıtlı oyuncu</div><div class="big" id="tot">–</div></div>
+    <div><div class="mu">Oyun durumu</div><div id="st"></div></div></div>
+    <div style="margin-top:10px"><button class="sm" onclick="loadAll()">↻ Yenile</button> <button class="sm" onclick="logout()">Çıkış</button></div>
+  </div>
+
+  <div class="card">
+    <h2>🔒 Oyunu kilitle / aç</h2>
+    <label>Kilit mesajı (oyuncuya görünür)</label><textarea id="lockMessage" placeholder="Bakım çalışması var, birazdan tekrar dene."></textarea>
+    <div class="row" style="margin-top:12px"><button class="bad" onclick="setLock(true)">Oyunu KİLİTLE</button><button class="ok" onclick="setLock(false)">Kilidi AÇ</button></div>
+  </div>
+
+  <div class="card">
+    <h2>⬇️ Güncelleme</h2>
+    <div class="row"><div><label>Son sürüm no (en yeni APK)</label><input id="latestVersion" type="number" min="0"></div><div><label>Asgari sürüm (altı oynayamaz)</label><input id="minVersion" type="number" min="0"></div></div>
+    <label>İndirme linki</label><input id="updateUrl" type="text" placeholder="https://...">
+    <label>Güncelleme mesajı</label><textarea id="updateMessage" placeholder="Yeni sürüm yayınlandı!"></textarea>
+    <label><input id="forceUpdate" type="checkbox"> Zorunlu güncelleme (kapatılamaz)</label>
+    <div style="margin-top:12px"><button class="ok" onclick="saveUpdate()">Kaydet</button></div>
+    <div class="mu" style="margin-top:8px">Oyuncunun sürümü son sürümden küçükse "Yeni sürüm var" çıkar. Zorunluysa veya asgari sürümün altındaysa oyun açılmaz.</div>
+  </div>
+
+  <div class="card">
+    <h2>📣 Duyuru</h2>
+    <label>Metin (herkese bir kez gösterilir)</label><textarea id="annText"></textarea>
+    <div class="row" style="margin-top:12px"><button class="ok" onclick="sendAnn()">Herkese gönder</button><button onclick="clearAnn()">Duyuruyu kaldır</button></div>
+  </div>
+
+  <div class="card">
+    <h2>🚫 Ban</h2>
+    <label>Oyuncu kimliği</label><input id="banId" type="text" placeholder="p...">
+    <div class="row"><div><label>Sebep</label><input id="banReason" type="text"></div><div><label>Süre</label>
+      <select id="banDur"><option value="0">Kalıcı</option><option value="1">1 saat</option><option value="24">1 gün</option><option value="168">7 gün</option><option value="720">30 gün</option></select></div></div>
+    <div style="margin-top:12px"><button class="bad" onclick="doBan()">Banla</button></div>
+    <h2 style="margin-top:18px">Banlılar</h2><div id="bans" class="mu">–</div>
+  </div>
+
+  <div class="card">
+    <h2>👥 Oyuncular</h2>
+    <input id="q" type="text" placeholder="Ara (kimlik / cihaz)" oninput="renderPlayers()">
+    <div id="players" style="margin-top:8px;overflow-x:auto"></div>
+  </div>
+</div>
+<div id="msg"></div>
+
+<script>
+const PROJECT='bursa-ray-3d', KEY='AIzaSyApWLlUgtVcs_2rZ7BCDqhz645Da1Olde8';
+const BASE=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+let tok=null, ref=null, exp=0, cfg={}, players=[], bans=[];
+const $=id=>document.getElementById(id);
+const say=(t,bad)=>{const m=$('msg');m.textContent=t;m.style.borderColor=bad?'#d9453b':'#2a4352';m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',4000)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function auth(url,body){const r=await fetch(url+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'hata');return j}
+function setTok(j){tok=j.idToken||j.id_token;ref=j.refreshToken||j.refresh_token;exp=Date.now()+(+(j.expiresIn||j.expires_in)-60)*1000;sessionStorage.setItem('br_ref',ref)}
+async function login(){try{const j=await auth('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',{email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true});setTok(j);enter()}catch(e){say('Giriş olmadı: '+e.message,1)}}
+async function refresh(){if(tok&&Date.now()<exp)return;const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ref)});const j=await r.json();if(!r.ok){logout();throw new Error('Oturum bitti')}setTok(j)}
+function logout(){tok=null;ref=null;sessionStorage.removeItem('br_ref');$('app').style.display='none';$('login').style.display='block'}
+async function api(method,path,body){await refresh();const r=await fetch(BASE+path,{method,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok&&r.status!==404)throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));return {code:r.status,json:j}}
+const val=f=>{if(!f)return;if('stringValue'in f)return f.stringValue;if('booleanValue'in f)return f.booleanValue;if('integerValue'in f)return Number(f.integerValue);if('timestampValue'in f)return Date.parse(f.timestampValue)};
+const flds=d=>{const o={};if(d&&d.fields)for(const k in d.fields)o[k]=val(d.fields[k]);return o};
+const enc=v=>typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v??'')};
+async function saveCfg(obj){const keys=Object.keys(obj);const q=keys.map(k=>'updateMask.fieldPaths='+k).join('&');const f={};keys.forEach(k=>f[k]=enc(obj[k]));await api('PATCH','/config/app?'+q,{fields:f});Object.assign(cfg,obj);fillCfg()}
+function fillCfg(){for(const k of ['lockMessage','updateUrl','updateMessage','annText'])$(k).value=cfg[k]??'';$('latestVersion').value=cfg.latestVersion??'';$('minVersion').value=cfg.minVersion??'';$('forceUpdate').checked=!!cfg.forceUpdate;$('st').innerHTML=cfg.locked?'<span class="pill off">KİLİTLİ</span>':'<span class="pill on">AÇIK</span>'}
+async function setLock(v){if(v&&!confirm('Oyun tüm oyuncular için kilitlensin mi?'))return;try{await saveCfg({locked:v,lockMessage:$('lockMessage').value});say(v?'Oyun kilitlendi':'Kilit açıldı')}catch(e){say(e.message,1)}}
+async function saveUpdate(){try{await saveCfg({latestVersion:+$('latestVersion').value||0,minVersion:+$('minVersion').value||0,updateUrl:$('updateUrl').value.trim(),updateMessage:$('updateMessage').value,forceUpdate:$('forceUpdate').checked});say('Güncelleme ayarı kaydedildi')}catch(e){say(e.message,1)}}
+async function sendAnn(){const t=$('annText').value.trim();if(!t)return say('Metin boş',1);try{await saveCfg({annId:String(Date.now()),annText:t});say('Duyuru gönderildi')}catch(e){say(e.message,1)}}
+async function clearAnn(){try{await saveCfg({annId:'',annText:''});say('Duyuru kaldırıldı')}catch(e){say(e.message,1)}}
+async function doBan(id){id=(id||$('banId').value).trim();if(!id)return say('Kimlik yaz',1);const h=+$('banDur').value;const f={reason:enc($('banReason').value),at:{timestampValue:new Date().toISOString()}};let q='updateMask.fieldPaths=reason&updateMask.fieldPaths=at';if(h){f.until={timestampValue:new Date(Date.now()+h*3600e3).toISOString()};q+='&updateMask.fieldPaths=until'}else q+='&updateMask.fieldPaths=until';
+ try{await api('PATCH','/bans/'+encodeURIComponent(id)+'?'+q,{fields:f});say('Banlandı: '+id);$('banId').value='';loadBans()}catch(e){say(e.message,1)}}
+async function unban(id){try{await api('DELETE','/bans/'+encodeURIComponent(id));say('Ban kalktı');loadBans()}catch(e){say(e.message,1)}}
+async function listAll(col){let out=[],tk='';do{const r=await api('GET','/'+col+'?pageSize=300'+(tk?'&pageToken='+tk:''));const j=r.json||{};(j.documents||[]).forEach(d=>out.push({id:d.name.split('/').pop(),...flds(d)}));tk=j.nextPageToken||''}while(tk&&out.length<3000);return out}
+async function loadBans(){bans=await listAll('bans');$('bans').innerHTML=bans.length?'<table>'+bans.map(b=>`<tr><td>${esc(b.id)}<div class="mu">${esc(b.reason||'')} · ${b.until?'bitiş '+new Date(b.until).toLocaleString('tr-TR'):'kalıcı'}</div></td><td style="width:70px"><button class="sm ok" onclick="unban('${esc(b.id)}')">Kaldır</button></td></tr>`).join('')+'</table>':'Banlı oyuncu yok.'}
+async function loadPlayers(){players=await listAll('players');players.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));$('tot').textContent=players.length;$('onl').textContent=players.filter(p=>Date.now()-(p.lastSeen||0)<180000).length;renderPlayers()}
+function ago(t){if(!t)return'-';const s=(Date.now()-t)/1000;return s<90?'şimdi':s<3600?Math.round(s/60)+' dk':s<86400?Math.round(s/3600)+' sa':Math.round(s/86400)+' gün'}
+function renderPlayers(){const q=$('q').value.toLowerCase();const l=players.filter(p=>!q||(p.id+' '+(p.device||'')).toLowerCase().includes(q)).slice(0,150);$('players').innerHTML='<table><tr><th>Kimlik</th><th>Cihaz</th><th>Sür.</th><th>Son</th><th></th></tr>'+l.map(p=>`<tr><td style="font-size:11px">${esc(p.id)}</td><td>${esc(p.device)}</td><td>${p.version??''}</td><td>${ago(p.lastSeen)}</td><td><button class="sm bad" onclick="pickBan('${esc(p.id)}')">Ban</button></td></tr>`).join('')+'</table>'}
+function pickBan(id){$('banId').value=id;$('banId').scrollIntoView({behavior:'smooth',block:'center'})}
+async function loadAll(){try{const r=await api('GET','/config/app');cfg=r.code===200?flds(r.json):{};fillCfg();await Promise.all([loadBans(),loadPlayers()])}catch(e){say('Yüklenemedi: '+e.message,1)}}
+function enter(){$('login').style.display='none';$('app').style.display='block';loadAll()}
+(async()=>{const r=sessionStorage.getItem('br_ref');if(r){ref=r;try{await refresh();enter()}catch(e){}}})();
+</script></body></html>
