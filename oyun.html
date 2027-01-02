@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BursaRay 3D</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:#06151f;color:#fff;font-family:system-ui,Roboto,sans-serif;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;display:none;pointer-events:none}
+#hud>*{pointer-events:auto}
+#lookZone{position:absolute;right:0;top:0;width:58%;height:100%;pointer-events:auto}
+#joy{position:absolute;left:3vmin;bottom:5vmin;width:30vmin;height:30vmin;max-width:170px;max-height:170px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}
+#stick{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23%;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#top{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;padding:8px 10px;background:linear-gradient(#000a,#0000);pointer-events:none}
+#top>*{pointer-events:auto}
+.chip{background:#0e2a3acc;border:1px solid #ffffff30;border-radius:10px;padding:5px 10px;font-size:13px}
+#clk{font-weight:700;font-size:18px;letter-spacing:1px}
+#obj{position:absolute;top:46px;left:10px;max-width:46vw;font-size:13px;background:#0e5a3acc;padding:6px 10px;border-radius:8px;pointer-events:none}
+.btn{background:#0e2a3ad9;border:1px solid #ffffff40;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+.btn.on{background:#1f8a4c}
+#bRec.rec{background:#c8202f;border-color:#fff}
+#bar{margin-left:auto;display:flex;gap:6px}
+#act{display:none;position:absolute;right:6vmin;bottom:26vmin;background:#1f8a4c;border:2px solid #fff;border-radius:14px;padding:14px 20px;font-size:18px;font-weight:700;box-shadow:0 4px 14px #0008}
+#wait{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:5vmin;background:#c8202f;border:2px solid #fff;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700}
+#runBtn{position:absolute;left:3vmin;bottom:calc(5vmin + min(30vmin,170px) + 10px)}
+#sub{position:absolute;left:50%;transform:translateX(-50%);bottom:3vmin;max-width:60vw;text-align:center;background:#000b;padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#sub.on{opacity:1}
+#toast{position:absolute;left:50%;top:28%;transform:translateX(-50%);background:#0e2a3aee;border:1px solid #fff4;padding:10px 18px;border-radius:12px;font-size:17px;font-weight:700;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}#toast small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:3px}
+#wallet{position:absolute;right:10px;top:46px;text-align:right;font-size:13px;pointer-events:none}
+#mis{position:absolute;top:80px;left:10px;max-width:50vw;font-size:12px;background:#7a4a00cc;border-color:#ffd24a;cursor:pointer}
+#setFab{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:30;border:0;border-radius:14px;padding:12px 18px;font-size:17px;font-weight:800;color:#fff;background:#d9262c;box-shadow:0 2px 10px #000a;touch-action:manipulation}
+#fw{position:absolute;top:56px;right:10px;z-index:6;border:0;border-radius:50%;width:46px;height:46px;font-size:22px;background:#0e2a3acc;color:#fff}
+.box,.box *{touch-action:pan-y}
+#setFab,.box button{touch-action:manipulation}
+#donate{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;border:0;border-radius:18px;padding:7px 14px;font-size:13px;font-weight:700;color:#3b2300;background:#ffc94a;box-shadow:0 2px 8px #0006;display:none}
+#donate:active{transform:translateX(-50%) scale(.96)}
+#score{position:absolute;top:94px;right:10px;font-size:12px;pointer-events:none}
+#pts{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:26px;font-weight:800;color:#ffd24a;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .3s;pointer-events:none}
+#pts.on{opacity:1}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9;pointer-events:none}
+.panel{display:none;position:fixed;inset:0;background:#000c;z-index:20;align-items:center;justify-content:center}
+.panel.on{display:flex}
+.box{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#0e2a3a;border:1px solid #fff3;border-radius:14px;padding:16px;max-width:92vw;max-height:94vh;overflow:auto;min-width:300px;touch-action:pan-y}
+.box h2{margin:0 0 10px;font-size:18px}
+.prow{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #ffffff18;font-size:13px;opacity:.5}
+.prow.v{opacity:1}.prow span{width:22px}.prow b{flex:1}.prow i{color:#ffd24a;font-style:normal}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap;font-size:14px}
+#splash{position:fixed;inset:0;z-index:30;background:linear-gradient(#0a2a1c,#06151f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash h1{font-size:clamp(34px,8vw,64px);margin:0;color:#3ddc84;letter-spacing:2px}
+#splash h2{font-weight:400;margin:6px 0 24px;font-size:clamp(15px,3vw,22px)}
+#splash .by{font-size:clamp(16px,3.4vw,26px);color:#ffd24a;margin-bottom:26px}
+#splash small{max-width:560px;opacity:.65;margin-top:22px;font-size:11px}
+.big{background:#1f8a4c;border:2px solid #fff;color:#fff;font-size:20px;font-weight:700;padding:12px 38px;border-radius:14px}
+.card{display:inline-block;width:150px;padding:12px;border:2px solid #fff4;border-radius:12px;margin:6px;vertical-align:top}
+.card.sel{border-color:#3ddc84;background:#1f8a4c55}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="lookZone"></div>
+  <div id="cross"></div>
+  <div id="top">
+    <div class="chip" id="clk">08:10</div>
+    <div class="chip" id="where"></div>
+    <div id="bar">
+      <button class="btn" id="bRec">⏺ Kayıt</button>
+      <button class="btn" id="bMap">🗺️ Hat</button>
+      <button class="btn" id="bPass">📘 Pasaport</button>
+      <button class="btn" id="bSet">⚙</button>
+    </div>
+  </div>
+  <div id="obj"></div>
+  <div id="mis" class="chip"></div>
+  <button id="donate">Ekmek alcam abi 🥺</button>
+  <div id="score" class="chip"></div>
+  <div id="pts"></div>
+  <div id="wallet" class="chip">💳 <span id="cardType">Öğrenci</span> · <b id="bal">0</b><br>💵 <span id="cash"></span></div>
+  <div id="joy"><div id="stick"></div></div>
+  <button class="btn" id="runBtn">🏃 Koş</button>
+  <button id="act" class="btn"></button>
+  <button id="fw">🎆</button>
+  <button id="wait" class="btn">⏩ Treni bekle</button>
+  <div id="toast"></div>
+  <div id="sub"></div>
+</div>
+
+<div id="splash">
+  <h1>BursaRay 3D</h1>
+  <h2>Üniversite – Kestel · 32 istasyon · birinci şahıs</h2>
+  <div class="by">propamzagd tarafından yapılmıştır</div>
+  <button class="big" id="play">BAŞLA</button>
+  <small>Hayran yapımı bir oyundur; Bursa Büyükşehir Belediyesi / BURULAŞ ile resmî bir bağı yoktur.</small>
+</div>
+
+<div class="panel" id="cardPick"><div class="box" style="text-align:center">
+  <h2>Bursakart türünü seç</h2>
+  <div class="card" id="pickTam"><b>Tam</b><br>50,00 TL</div><div class="card sel" id="pickOgr"><b>Öğrenci</b><br>12,50 TL</div>
+  <p style="font-size:13px;opacity:.8">Başlangıç bakiyesi 100 TL · cebinde 300 TL nakit<br>Sol çubuk: yürü · Sağ taraf: etrafa bak</p>
+  <button class="big" id="startGame">OYUNA GİR</button>
+</div></div>
+
+<div class="panel" id="topup"><div class="box"><h2>🏧 Bakiye Yükleme</h2>
+  <div class="row"><button class="btn" id="topup20">+20 TL</button><button class="btn" id="topup50">+50 TL</button><button class="btn" id="topup100">+100 TL</button></div>
+  <div class="row"><button class="btn" id="topupX">Kapat</button></div></div></div>
+
+<div class="panel" id="map"><div class="box" style="width:94vw"><h2>🗺️ BursaRay Hattı</h2><div id="mapBody"></div><div class="row"><button class="btn" id="mapX">Kapat</button></div></div></div>
+<div class="panel" id="pass"><div class="box"><h2>📘 İstasyon Pasaportu</h2><div id="passBody"></div><div class="row"><button class="btn" id="passX">Kapat</button></div></div></div>
+
+<div class="panel" id="set"><button id="setFab">✕ Kapat</button><div class="box"><h2 style="position:sticky;top:-16px;margin:-16px -16px 10px;padding:12px 16px;background:#0e2a3a;display:flex;justify-content:space-between;align-items:center;z-index:2">⚙ Ayarlar <button class="btn" id="setX2" style="font-size:16px">✕ Kapat</button></h2>
+  <div class="row">Grafik: <button class="btn" id="qBtn"><span id="qLabel"></span></button></div>
+  <div class="row">Renk tonu: <button class="btn" id="cgBtn"></button></div>
+  <div class="row">Hareket bulanıklığı: <button class="btn" id="mbBtn"></button></div>
+  <div class="row">Yılbaşı modu: <button class="btn" id="nyBtn"></button></div>
+  <div class="row">Yağmur: <button class="btn" id="rainBtn"></button></div>
+  <div class="row">Bakış hassasiyeti <input type="range" id="sensR" min="0.4" max="2.5" step="0.1"></div>
+  <div class="row">Sesli anons: <button class="btn" id="ttsBtn"></button> Ses: <button class="btn" id="muteBtn"></button> Müzik: <button class="btn" id="musBtn"></button></div>
+  <div class="row">Kart: <button class="btn" id="cardTam">Tam</button><button class="btn" id="cardOgr">Öğrenci</button></div>
+  <div class="row">Saat atla: <button class="btn" id="t3">03:00</button><button class="btn" id="t8">08:10</button><button class="btn" id="t12">12:00</button><button class="btn" id="t18">18:10</button><button class="btn" id="t23">23:25</button></div>
+  <div class="row"><button class="btn" id="bModel">🚆 Model bilgisi</button></div>
+  <div class="row"><button class="btn" id="setX">Kapat</button></div></div></div>
+<div class="panel" id="minfo"><div class="box" style="width:92vw"><h2>🚆 GreenCity modeli</h2><pre id="minfoT" style="white-space:pre-wrap;font-size:12px;margin:0"></pre><div class="row"><button class="btn" id="minfoX">Kapat</button></div></div></div>
+
+<script src="oyun-game.js"></script>
+</body>
+</html>
