@@ -53,6 +53,15 @@ th{color:var(--mu);font-weight:600}.mu{color:var(--mu);font-size:12px}
   </div>
 
   <div class="card">
+    <h2>🛡 Güvenlik</h2>
+    <label><input id="blockEmulator" type="checkbox"> Emülatör / sanal makineyi engelle</label>
+    <label><input id="blockClone" type="checkbox"> Klon / çift uygulamayı engelle</label>
+    <label><input id="requireEmail" type="checkbox"> Oyuncudan e-posta iste (ilk açılışta)</label>
+    <div style="margin-top:12px"><button class="ok" onclick="saveSec()">Kaydet</button></div>
+    <div class="mu" style="margin-top:8px">Engeller cihazda, oyun açılırken çalışır. Yeni APK (1.4+) gerekir.</div>
+  </div>
+
+  <div class="card">
     <h2>📣 Duyuru</h2>
     <label>Metin (herkese bir kez gösterilir)</label><textarea id="annText"></textarea>
     <div class="row" style="margin-top:12px"><button class="ok" onclick="sendAnn()">Herkese gönder</button><button onclick="clearAnn()">Duyuruyu kaldır</button></div>
@@ -68,8 +77,15 @@ th{color:var(--mu);font-weight:600}.mu{color:var(--mu);font-size:12px}
   </div>
 
   <div class="card">
+    <h2>🧬 Klon / şüpheli cihazlar</h2>
+    <div class="mu">Aynı donanım kimliği veya aynı e-posta ile birden çok kayıt, ya da emülatör/klon bayraklı kayıtlar.</div>
+    <div class="row" style="margin:10px 0"><button class="wr" onclick="delDupes()">Kopya kayıtları sil (en yenisi kalır)</button><button class="bad" onclick="delFlagged(false)">Bayraklıları sil</button><button class="bad" onclick="delFlagged(true)">Bayraklıları banla + sil</button></div>
+    <div id="sus" class="mu">–</div>
+  </div>
+
+  <div class="card">
     <h2>👥 Oyuncular</h2>
-    <input id="q" type="text" placeholder="Ara (kimlik / cihaz)" oninput="renderPlayers()">
+    <input id="q" type="text" placeholder="Ara (kimlik / cihaz / e-posta)" oninput="renderPlayers()">
     <div id="players" style="margin-top:8px;overflow-x:auto"></div>
   </div>
 </div>
@@ -92,19 +108,27 @@ const val=f=>{if(!f)return;if('stringValue'in f)return f.stringValue;if('boolean
 const flds=d=>{const o={};if(d&&d.fields)for(const k in d.fields)o[k]=val(d.fields[k]);return o};
 const enc=v=>typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v??'')};
 async function saveCfg(obj){const keys=Object.keys(obj);const q=keys.map(k=>'updateMask.fieldPaths='+k).join('&');const f={};keys.forEach(k=>f[k]=enc(obj[k]));await api('PATCH','/config/app?'+q,{fields:f});Object.assign(cfg,obj);fillCfg()}
-function fillCfg(){for(const k of ['lockMessage','updateUrl','updateMessage','annText'])$(k).value=cfg[k]??'';$('latestVersion').value=cfg.latestVersion??'';$('minVersion').value=cfg.minVersion??'';$('forceUpdate').checked=!!cfg.forceUpdate;$('st').innerHTML=cfg.locked?'<span class="pill off">KİLİTLİ</span>':'<span class="pill on">AÇIK</span>'}
+function fillCfg(){for(const k of ['lockMessage','updateUrl','updateMessage','annText'])$(k).value=cfg[k]??'';$('latestVersion').value=cfg.latestVersion??'';$('minVersion').value=cfg.minVersion??'';$('forceUpdate').checked=!!cfg.forceUpdate;for(const k of ['blockEmulator','blockClone','requireEmail'])$(k).checked=cfg[k]!==false;$('st').innerHTML=cfg.locked?'<span class="pill off">KİLİTLİ</span>':'<span class="pill on">AÇIK</span>'}
 async function setLock(v){if(v&&!confirm('Oyun tüm oyuncular için kilitlensin mi?'))return;try{await saveCfg({locked:v,lockMessage:$('lockMessage').value});say(v?'Oyun kilitlendi':'Kilit açıldı')}catch(e){say(e.message,1)}}
 async function saveUpdate(){try{await saveCfg({latestVersion:+$('latestVersion').value||0,minVersion:+$('minVersion').value||0,updateUrl:$('updateUrl').value.trim(),updateMessage:$('updateMessage').value,forceUpdate:$('forceUpdate').checked});say('Güncelleme ayarı kaydedildi')}catch(e){say(e.message,1)}}
+async function saveSec(){try{await saveCfg({blockEmulator:$('blockEmulator').checked,blockClone:$('blockClone').checked,requireEmail:$('requireEmail').checked});say('Güvenlik ayarı kaydedildi')}catch(e){say(e.message,1)}}
 async function sendAnn(){const t=$('annText').value.trim();if(!t)return say('Metin boş',1);try{await saveCfg({annId:String(Date.now()),annText:t});say('Duyuru gönderildi')}catch(e){say(e.message,1)}}
 async function clearAnn(){try{await saveCfg({annId:'',annText:''});say('Duyuru kaldırıldı')}catch(e){say(e.message,1)}}
 async function doBan(id){id=(id||$('banId').value).trim();if(!id)return say('Kimlik yaz',1);const h=+$('banDur').value;const f={reason:enc($('banReason').value),at:{timestampValue:new Date().toISOString()}};let q='updateMask.fieldPaths=reason&updateMask.fieldPaths=at';if(h){f.until={timestampValue:new Date(Date.now()+h*3600e3).toISOString()};q+='&updateMask.fieldPaths=until'}else q+='&updateMask.fieldPaths=until';
- try{await api('PATCH','/bans/'+encodeURIComponent(id)+'?'+q,{fields:f});say('Banlandı: '+id);$('banId').value='';loadBans()}catch(e){say(e.message,1)}}
+ try{await api('PATCH','/bans/'+encodeURIComponent(id)+'?'+q,{fields:f});const pl=players.find(p=>p.id===id);if(pl&&pl.hwid)await api('PATCH','/bans/'+encodeURIComponent('h'+pl.hwid)+'?'+q,{fields:f});say('Banlandı: '+id+(pl&&pl.hwid?' (+donanım)':''));$('banId').value='';loadBans()}catch(e){say(e.message,1)}}
 async function unban(id){try{await api('DELETE','/bans/'+encodeURIComponent(id));say('Ban kalktı');loadBans()}catch(e){say(e.message,1)}}
 async function listAll(col){let out=[],tk='';do{const r=await api('GET','/'+col+'?pageSize=300'+(tk?'&pageToken='+tk:''));const j=r.json||{};(j.documents||[]).forEach(d=>out.push({id:d.name.split('/').pop(),...flds(d)}));tk=j.nextPageToken||''}while(tk&&out.length<3000);return out}
 async function loadBans(){bans=await listAll('bans');$('bans').innerHTML=bans.length?'<table>'+bans.map(b=>`<tr><td>${esc(b.id)}<div class="mu">${esc(b.reason||'')} · ${b.until?'bitiş '+new Date(b.until).toLocaleString('tr-TR'):'kalıcı'}</div></td><td style="width:70px"><button class="sm ok" onclick="unban('${esc(b.id)}')">Kaldır</button></td></tr>`).join('')+'</table>':'Banlı oyuncu yok.'}
-async function loadPlayers(){players=await listAll('players');players.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));$('tot').textContent=players.length;$('onl').textContent=players.filter(p=>Date.now()-(p.lastSeen||0)<180000).length;renderPlayers()}
+async function loadPlayers(){players=await listAll('players');players.sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0));loadPlayersView()}
 function ago(t){if(!t)return'-';const s=(Date.now()-t)/1000;return s<90?'şimdi':s<3600?Math.round(s/60)+' dk':s<86400?Math.round(s/3600)+' sa':Math.round(s/86400)+' gün'}
-function renderPlayers(){const q=$('q').value.toLowerCase();const l=players.filter(p=>!q||(p.id+' '+(p.device||'')).toLowerCase().includes(q)).slice(0,150);$('players').innerHTML='<table><tr><th>Kimlik</th><th>Cihaz</th><th>Sür.</th><th>Son</th><th></th></tr>'+l.map(p=>`<tr><td style="font-size:11px">${esc(p.id)}</td><td>${esc(p.device)}</td><td>${p.version??''}</td><td>${ago(p.lastSeen)}</td><td><button class="sm bad" onclick="pickBan('${esc(p.id)}')">Ban</button></td></tr>`).join('')+'</table>'}
+const flagged=p=>!!(p.flags);
+function groups(){const g={};const add=(k,p)=>{if(!k)return;(g[k]=g[k]||new Set()).add(p)};players.forEach(p=>{add(p.hwid&&'hw:'+p.hwid,p);add(p.email&&'em:'+p.email,p)});return Object.entries(g).filter(([k,s])=>s.size>1).map(([k,s])=>[k,[...s].sort((a,b)=>(b.lastSeen||0)-(a.lastSeen||0))])}
+function renderSus(){const gs=groups();const fl=players.filter(flagged);$('sus').innerHTML=(gs.length?gs.map(([k,l])=>`<div style="margin:8px 0"><b>${esc(k.startsWith('hw:')?'Aynı cihaz':'Aynı e-posta')}</b> <span class="mu">${esc(k.slice(3))}</span>`+l.map((p,i)=>`<div class="mu">${i?'↳ kopya':'● en yeni'} · ${esc(p.id)} · ${esc(p.device)} · ${ago(p.lastSeen)}</div>`).join('')+'</div>').join(''):'Kopya kayıt yok.')+'<div style="margin-top:8px"><b>Bayraklı:</b> '+(fl.length?fl.map(p=>esc(p.id)+' ('+esc(p.flags)+')').join(', '):'yok')+'</div>'}
+async function delPlayer(id){try{await api('DELETE','/players/'+encodeURIComponent(id));players=players.filter(p=>p.id!==id);say('Silindi: '+id);loadPlayersView()}catch(e){say(e.message,1)}}
+function loadPlayersView(){$('tot').textContent=players.length;$('onl').textContent=players.filter(p=>Date.now()-(p.lastSeen||0)<180000).length;renderPlayers();renderSus()}
+async function delDupes(){const rm=new Set();groups().forEach(([k,l])=>l.slice(1).forEach(p=>rm.add(p.id)));if(!rm.size)return say('Kopya yok');if(!confirm(rm.size+' kopya kayıt silinsin mi?'))return;for(const id of rm){try{await api('DELETE','/players/'+encodeURIComponent(id))}catch(e){}}await loadPlayers();say(rm.size+' kayıt silindi')}
+async function delFlagged(ban){const fl=players.filter(flagged);if(!fl.length)return say('Bayraklı yok');if(!confirm(fl.length+' bayraklı kayıt '+(ban?'banlanıp ':'')+'silinsin mi?'))return;for(const p of fl){try{if(ban){const f={reason:enc('Emülatör/klon'),at:{timestampValue:new Date().toISOString()}};const q='updateMask.fieldPaths=reason&updateMask.fieldPaths=at&updateMask.fieldPaths=until';await api('PATCH','/bans/'+encodeURIComponent(p.id)+'?'+q,{fields:f});if(p.hwid)await api('PATCH','/bans/'+encodeURIComponent('h'+p.hwid)+'?'+q,{fields:f})}await api('DELETE','/players/'+encodeURIComponent(p.id))}catch(e){}}await Promise.all([loadPlayers(),loadBans()]);say('Tamamlandı')}
+function renderPlayers(){const q=$('q').value.toLowerCase();const l=players.filter(p=>!q||(p.id+' '+(p.device||'')+' '+(p.email||'')+' '+(p.hwid||'')).toLowerCase().includes(q)).slice(0,150);$('players').innerHTML='<table><tr><th>Oyuncu</th><th>Sür.</th><th>Son</th><th></th></tr>'+l.map(p=>`<tr><td style="font-size:12px"><b>${esc(p.email||'(e-posta yok)')}</b>${flagged(p)?' <span class="pill off">'+esc(p.flags)+'</span>':''}<div class="mu">${esc(p.device)} · ${esc(p.id)}${p.hwid?' · hw:'+esc(p.hwid):''}</div></td><td>${p.version??''}</td><td>${ago(p.lastSeen)}</td><td style="white-space:nowrap"><button class="sm bad" onclick="pickBan('${esc(p.id)}')">Ban</button> <button class="sm" onclick="if(confirm('Kayıt silinsin mi?'))delPlayer('${esc(p.id)}')">Sil</button></td></tr>`).join('')+'</table>'}
 function pickBan(id){$('banId').value=id;$('banId').scrollIntoView({behavior:'smooth',block:'center'})}
 async function loadAll(){try{const r=await api('GET','/config/app');cfg=r.code===200?flds(r.json):{};fillCfg();await Promise.all([loadBans(),loadPlayers()])}catch(e){say('Yüklenemedi: '+e.message,1)}}
 function enter(){$('login').style.display='none';$('app').style.display='block';loadAll()}
