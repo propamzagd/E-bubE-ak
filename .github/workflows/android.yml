@@ -10,15 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Zip'i ac (model zip'in icinde)
+      - name: Dosyalari kontrol et
         run: |
-          unzip -q -o BursaRay3D-proje.zip -d _z
-          P=$(find _z -path '*/web/package.json' -not -path '*/node_modules/*' | head -1)
-          if [ -z "$P" ]; then echo "HATA: zip icinde web/package.json yok"; exit 1; fi
-          R=$(dirname "$(dirname "$P")")
-          cp -a "$R"/. .
+          test -f web/package.json || { echo "HATA: web/package.json yok (dosyalari depoya cikarttin mi?)"; exit 1; }
           ls -la web web/models
-          if [ -f web/models/greencity.glb ]; then echo "model bulundu: $(stat -c%s web/models/greencity.glb) bayt"; else echo "UYARI: web/models/greencity.glb yok"; fi
+          for f in web/models/greencity.glb web/models/b80.glb; do if [ -f "$f" ]; then echo "model bulundu: $f $(stat -c%s $f) bayt"; else echo "UYARI: $f yok"; fi; done
 
       - uses: actions/setup-node@v4
         with:
