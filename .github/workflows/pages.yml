@@ -1,24 +1,15 @@
 name: Web Oyun Yayinla
 
+# Elle calisir: Actions -> "Web Oyun Yayinla" -> Run workflow
 on:
-  push:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  deploy:
+  web:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.dep.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,9 +20,12 @@ jobs:
           cd web
           npm install
           npm run build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: web/dist
-      - id: dep
-        uses: actions/deploy-pages@v4
+      - name: oyun/ klasorune koy ve kaydet
+        run: |
+          mkdir -p oyun
+          cp web/dist/index.html web/dist/game.js oyun/
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add oyun
+          git commit -m "Web oyun guncellendi" || echo "degisiklik yok"
+          git push
