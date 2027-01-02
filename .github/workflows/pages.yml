@@ -1,6 +1,5 @@
 name: Web Oyun Yayinla
 
-# Elle calisir: Actions -> "Web Oyun Yayinla" -> Run workflow
 on:
   workflow_dispatch:
 
