@@ -1,0 +1,3 @@
+GreenCity modelini bu klasore su adla koy:
+  greencity.glb   (tercih edilen)   veya   greencity.fbx
+Tek bir vagon olmali. Dosya ne kadar kucukse oyun o kadar akici calisir (10 MB alti iyi).

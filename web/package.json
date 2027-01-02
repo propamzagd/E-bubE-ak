@@ -1,0 +1,19 @@
+{
+  "name": "bursaray-3d",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node prebuild.mjs && esbuild src/main.js --bundle --minify --format=iife --target=chrome80 --outfile=dist/game.js && node copy.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "jpeg-js": "^0.4.4",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}

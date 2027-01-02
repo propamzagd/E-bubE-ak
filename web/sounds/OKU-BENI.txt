@@ -1,0 +1,34 @@
+BURAYA SES DOSYALARI (mp3 / ogg / wav / m4a). Dosya adi asagidakilerden biri olmali
+(uzanti serbest, ornek: kapi.mp3). Olmayan ses icin oyunun kendi sentetik sesi calar.
+
+TEK SEFERLIK:
+  kapi        kapi acilma/kapanma uyarisi (bip bip bip)
+  korna       tren kornasi (istasyona yaklasirken)
+  anons       istasyon anons gongu / "ding-dong"
+  zil         tramvay zili
+  jeton       jeton / para sesi
+  onay        basarili islem (turnike bip)
+  hata        hatali islem
+  tik         menu tiklamasi
+  adim        ayak sesi (cok kisa olsun)
+  ray         ray derz tikirtisi (tak-tak, tek vurus)
+
+DONGU (kesintisiz tekrar eder, kisa ve dikisiz olsun):
+  motor       tren motoru (hiza gore hem ses seviyesi hem perde degisir)
+  fren        fren / viyaklama (istasyona girerken)
+  tekerlek    yolculukta tekerlek-ray gurultusu (hiza gore degisir)
+
+Dosya boyutunu kucuk tut (toplam ~10 MB'in altinda). Sonra zipi yeniden olustur/yukle.
+
+--- TREN MODELINE OZEL SESLER ---
+Her sesin sonuna tren adi ekleyerek o trene ozel yapabilirsin:
+   _durmazlar  (GreenCity)     _siemens  (Siemens B80)     _bombardier  (Flexity)
+Ornek: motor_siemens.mp3, motor_durmazlar.mp3, kalkis_bombardier.wav
+Tren adi olmayan dosya (motor.mp3) hepsi icin yedek olarak calar.
+
+Gidis-gelis ve kapi sesleri (hepsi icin tren adi eklenebilir):
+   varis        tren istasyona girip dururken (fren/hava boşalma)
+   kalkis       tren istasyondan kalkarken
+   kapi_ac      kapi acilirken
+   kapi_kapa    kapi kapanirken
+Ayrica: motor, fren, tekerlek, korna, ray hepsi tren adiyla ayri verilebilir.
