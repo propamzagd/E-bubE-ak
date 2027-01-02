@@ -1,172 +1,208 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BursaRay 3D | APK İndir</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BursaRay 3D · Yılbaşı Güncellemesi 1.5</title>
+<meta name="description" content="BursaRay 3D: birinci şahıs Bursa hafif raylı sistem simülasyonu. Yılbaşı güncellemesi 1.5 ile kar, süslü ağaçlar, hediyeler ve havai fişek.">
+<meta name="theme-color" content="#071a2a">
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: #050807;
-    color: white;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow-x: hidden;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    width: 400px;
-    height: 400px;
-    background: #00ff6640;
-    filter: blur(130px);
-    top: -150px;
-    left: -100px;
-}
-
-.container {
-    width: 90%;
-    max-width: 480px;
-    text-align: center;
-    position: relative;
-    padding: 35px 20px;
-}
-
-.logo {
-    width: 115px;
-    height: 115px;
-    border-radius: 28px;
-    border: 2px solid #00ff77;
-    box-shadow: 0 0 20px #00ff7755, 0 0 55px #00ff7725;
-    margin: 0 auto 25px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 36px;
-    color: #00ff77;
-    font-weight: 900;
-    background: #09130e;
-}
-
-h1 {
-    font-size: 32px;
-    font-weight: 900;
-    letter-spacing: 1px;
-}
-
-h1 span {
-    color: #00ff77;
-    text-shadow: 0 0 15px #00ff77;
-}
-
-.subtitle {
-    color: #899a90;
-    font-size: 14px;
-    margin-top: 12px;
-    line-height: 1.6;
-}
-
-.version {
-    display: inline-block;
-    margin-top: 25px;
-    padding: 8px 16px;
-    border: 1px solid #00ff7755;
-    border-radius: 30px;
-    color: #00ff77;
-    font-size: 12px;
-    background: #00ff770d;
-}
-
-.download {
-    display: block;
-    margin-top: 30px;
-    padding: 18px;
-    background: #00ff77;
-    color: #001b0c;
-    text-decoration: none;
-    font-weight: 900;
-    font-size: 16px;
-    border-radius: 12px;
-    box-shadow: 0 0 20px #00ff7744;
-    transition: 0.25s;
-}
-
-.download:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0 35px #00ff77;
-}
-
-.info {
-    margin-top: 35px;
-    padding: 20px;
-    border: 1px solid #1b3024;
-    border-radius: 15px;
-    background: #0a100c;
-    text-align: left;
-}
-
-.info p {
-    color: #a3b2a8;
-    font-size: 13px;
-    margin: 10px 0;
-}
-
-.info span {
-    color: #00ff77;
-}
-
-footer {
-    margin-top: 35px;
-    color: #526158;
-    font-size: 11px;
-}
+:root{--bg:#061523;--card:#0e2a3f;--card2:#12344d;--ink:#eef6fb;--mut:#9db6c8;--red:#e23b3b;--green:#27c470;--gold:#ffc94a;--blue:#4aa8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#173a5a 0%,#0a2036 45%,var(--bg) 100%) fixed;color:var(--ink);line-height:1.55;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+/* ışık teli */
+.lights{position:fixed;top:0;left:0;right:0;height:46px;z-index:40;pointer-events:none;display:flex;justify-content:space-between;padding:0 4px;overflow:hidden}
+.lights:before{content:"";position:absolute;left:0;right:0;top:6px;height:14px;border-bottom:2px solid #1b2b3a;border-radius:0 0 50% 50%/0 0 100% 100%}
+.lights i{position:relative;width:14px;height:20px;margin-top:10px;border-radius:50% 50% 55% 55%;animation:blink 2.4s infinite;box-shadow:0 0 14px 3px currentColor}
+.lights i:nth-child(4n+1){color:#ff3b30;background:#ff3b30;animation-delay:0s}
+.lights i:nth-child(4n+2){color:#ffd23f;background:#ffd23f;animation-delay:.6s}
+.lights i:nth-child(4n+3){color:#3aa7ff;background:#3aa7ff;animation-delay:1.2s}
+.lights i:nth-child(4n+4){color:#45e08a;background:#45e08a;animation-delay:1.8s}
+.lights i:nth-child(even){margin-top:18px}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px;position:relative;z-index:2}
+header.hero{padding:92px 0 40px;text-align:center}
+.badge{display:inline-flex;gap:8px;align-items:center;background:linear-gradient(90deg,#c22a2a,#e23b3b);padding:7px 16px;border-radius:99px;font-weight:800;font-size:13px;letter-spacing:.04em;box-shadow:0 6px 22px #e23b3b55}
+h1{font-size:clamp(40px,9vw,84px);line-height:1.02;margin:22px 0 10px;font-weight:900;letter-spacing:-.02em;background:linear-gradient(180deg,#fff 30%,#a9d6ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 8px 40px #0008}
+h1 b{background:linear-gradient(180deg,#ffe08a,#ff9d2e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);font-size:clamp(16px,2.6vw,20px);max-width:640px;margin:0 auto}
+.cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:32px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:16px;padding:16px 26px;font-size:18px;font-weight:800;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn.dl{color:#05210f;background:linear-gradient(180deg,#56e493,#21b866);box-shadow:0 10px 30px #21b86655,inset 0 1px 0 #fff6}
+.btn.dl:hover{transform:translateY(-2px);box-shadow:0 14px 36px #21b86688}
+.btn.pc{color:#fff;background:#12344d;border:1px solid #ffffff2a}
+.btn.pc:hover{background:#184566}
+.meta{color:var(--mut);font-size:13px;margin-top:8px}
+/* tren */
+.scene{position:relative;height:150px;margin:34px auto 0;max-width:760px;overflow:hidden;border-radius:18px;background:linear-gradient(#0c2b45,#0a2036)}
+.scene .ground{position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(#e9f2fb,#c9d9e8)}
+.scene .rail{position:absolute;left:0;right:0;bottom:34px;height:5px;background:#445a6b}
+.train{position:absolute;bottom:38px;left:-360px;display:flex;gap:4px;animation:go 9s linear infinite}
+@keyframes go{to{left:110%}}
+.car{width:110px;height:50px;background:linear-gradient(#2f8f55,#1b6a3d);border-radius:10px 16px 6px 6px;position:relative;box-shadow:0 2px 0 #0a3a20}
+.car:after{content:"";position:absolute;left:8px;right:8px;top:9px;height:16px;border-radius:4px;background:repeating-linear-gradient(90deg,#bfe6ff 0 16px,#0d2a40 16px 20px)}
+.car:before{content:"";position:absolute;left:0;right:0;bottom:7px;height:4px;background:#ffd23f55}
+.car.head{border-radius:10px 26px 6px 6px}
+.car .lamp{position:absolute;right:3px;bottom:12px;width:8px;height:8px;border-radius:50%;background:#fff6c4;box-shadow:0 0 14px 4px #fff6c4aa}
+.tree{position:absolute;bottom:40px;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:44px solid #1d6b36}
+.tree:after{content:"";position:absolute;left:-12px;top:14px;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:34px solid #248043}
+.tree i{position:absolute;width:6px;height:6px;border-radius:50%;animation:blink 1.6s infinite}
+/* bölümler */
+section{padding:46px 0}
+h2{font-size:clamp(26px,5vw,38px);font-weight:900;margin-bottom:8px;letter-spacing:-.01em}
+h2 small{display:block;font-size:14px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.lead{color:var(--mut);margin-bottom:26px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid #ffffff14;border-radius:20px;padding:22px;box-shadow:0 10px 30px #0006;position:relative;overflow:hidden;transition:transform .2s}
+.card:hover{transform:translateY(-4px)}
+.card .ic{font-size:38px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 4px 10px #0008)}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--mut);font-size:15px}
+.card.new:before{content:"YENİ";position:absolute;right:14px;top:14px;background:var(--red);font-size:11px;font-weight:900;letter-spacing:.08em;padding:3px 9px;border-radius:99px}
+.steps{counter-reset:s;display:grid;gap:12px}
+.steps li{list-style:none;counter-increment:s;background:var(--card);border:1px solid #ffffff14;border-radius:16px;padding:16px 18px 16px 64px;position:relative;color:var(--ink)}
+.steps li:before{content:counter(s);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:linear-gradient(#ffd96b,#ff9d2e);color:#3a2100;font-weight:900;display:grid;place-items:center}
+.steps li span{display:block;color:var(--mut);font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.keys div{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid #ffffff12;display:flex;gap:10px;align-items:center}
+kbd{background:#061523;border:1px solid #ffffff33;border-bottom-width:3px;border-radius:8px;padding:3px 9px;font:700 14px ui-monospace,monospace;color:#fff}
+.log{background:var(--card);border-radius:20px;border:1px solid #ffffff14;padding:22px}
+.log h3{margin-bottom:10px}
+.log ul{padding-left:20px;color:var(--mut)}
+.log li{margin:4px 0}
+.log b{color:var(--ink)}
+.warn{background:#3a2a06;border:1px solid #ffc94a55;color:#ffe9b0;border-radius:16px;padding:16px 18px;font-size:14px}
+footer{padding:34px 0 60px;text-align:center;color:var(--mut);font-size:13px}
+footer b{color:var(--ink)}
+.fw{position:fixed;inset:0;z-index:45;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.train,.lights i,.tree i{animation:none}}
 </style>
 </head>
-
 <body>
+<canvas id="snow"></canvas>
+<canvas id="fw" class="fw"></canvas>
+<div class="lights" id="lights"></div>
 
-<div class="container">
+<div class="wrap">
+<header class="hero">
+  <span class="badge">🎄 YILBAŞI GÜNCELLEMESİ · SÜRÜM 1.5</span>
+  <h1>Bursa<b>Ray</b> 3D</h1>
+  <p class="sub">Bursa hafif raylı sistemini birinci şahıs gözüyle yaşa. İstasyondan istasyona yürü, kartını okut, trene bin. Bu kış her yer karla kaplı, her istasyon ışıl ışıl.</p>
+  <div class="cta">
+    <a class="btn dl" href="app-debug.apk" download>⬇️ Android APK İndir</a>
+    <a class="btn pc" href="oyun.html">🖥️ Bilgisayarda oyna </a>
+  </div>
+  <p class="meta">Android 8.0+ · Ücretsiz · v1.5</p>
 
-    <div class="logo">BR3D</div>
+  <div class="scene" aria-hidden="true">
+    <div class="ground"></div><div class="rail"></div>
+    <span class="tree" style="left:12%"><i style="left:-4px;top:22px;background:#ff3b30"></i><i style="left:6px;top:34px;background:#ffd23f;animation-delay:.5s"></i><i style="left:-12px;top:38px;background:#3aa7ff;animation-delay:1s"></i></span>
+    <span class="tree" style="left:58%"><i style="left:-4px;top:22px;background:#45e08a"></i><i style="left:6px;top:34px;background:#ff3b30;animation-delay:.5s"></i><i style="left:-12px;top:38px;background:#ffd23f;animation-delay:1s"></i></span>
+    <span class="tree" style="left:86%"><i style="left:-4px;top:22px;background:#ffd23f"></i><i style="left:6px;top:34px;background:#3aa7ff;animation-delay:.5s"></i></span>
+    <div class="train"><div class="car"></div><div class="car"></div><div class="car head"><span class="lamp"></span></div></div>
+  </div>
+</header>
 
-    <h1>BURSA<span>RAY</span> 3D</h1>
+<section>
+  <h2><small>Yılbaşı 2027</small>Bu güncellemede neler var?</h2>
+  <p class="lead">Oyunun her köşesini kış masalına çevirdik. Yılbaşı modu Ayarlar'dan istediğin zaman kapatılabilir.</p>
+  <div class="grid">
+    <div class="card new"><div class="ic">❄️</div><h3>Kar yağışı</h3><p>Gökten süzülen kar taneleri, beyaza bürünmüş zemin. Tünelin içine girince kar da diner.</p></div>
+    <div class="card new"><div class="ic">🎄</div><h3>Süslü çam ağaçları</h3><p>Her istasyonun önünde kırmızı, sarı, mavi ve yeşil ışıkları yanıp sönen çamlar. Başlangıç meydanında daha büyüğü var.</p></div>
+    <div class="card new"><div class="ic">💡</div><h3>Işık telleri</h3><p>İstasyon cephelerinde sarkan, ritimle yanıp sönen renkli ampuller.</p></div>
+    <div class="card new"><div class="ic">🎁</div><h3>Hediye avı</h3><p>İstasyonların çevresine gizlenmiş hediye kutularını topla, her biri ₺25 ve puan kazandırır.</p></div>
+    <div class="card new"><div class="ic">🎆</div><h3>Havai fişek gösterisi</h3><p>Sağ üstteki düğmeyle gökyüzünü renklendir. Oyun saati gece 00:00'ı gösterince gösteri kendiliğinden başlar.</p></div>
+    <div class="card new"><div class="ic">🔔</div><h3>Yılbaşı müziği</h3><p>Arka planda çalan neşeli melodi, yılbaşı modunda zil sesleriyle süslü bir Jingle Bells'e dönüşüyor.</p></div>
+  </div>
+</section>
 
-    <p class="subtitle">
-        BursaRay dünyasını 3 boyutlu keşfet!
-        Uygulamayı hemen indir.
-    </p>
+<section>
+  <h2><small>Oyun</small>BursaRay 3D nedir?</h2>
+  <p class="lead">Gerçek hatta sadık kalınarak hazırlanmış, birinci şahıs bir hafif raylı sistem deneyimi.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🚆</div><h3>Üç tren tipi</h3><p>Durmazlar GreenCity, Bombardier Flexity ve Siemens B80. Kapıları, koltukları ve içleri ayrıntılı.</p></div>
+    <div class="card"><div class="ic">🗺️</div><h3>32 istasyon</h3><p>Uludağ Üniversitesi'nden Kestel'e uzanan hat. Yer altı istasyonları, makaslar ve körüklü vagonlar.</p></div>
+    <div class="card"><div class="ic">💳</div><h3>Bursakart</h3><p>Turnikede kartını okut, bakiye yükle, saatine göre kalkan seferleri ve varış panolarını takip et.</p></div>
+    <div class="card"><div class="ic">🌧️</div><h3>Hava ve ışık</h3><p>Gündüz-gece döngüsü, yağmur, hareket bulanıklığı ve sinematik renk tonu.</p></div>
+    <div class="card"><div class="ic">🎯</div><h3>Görevler</h3><p>Yolcu ol, puan ve rozet topla, hattın tüm istasyonlarını keşfet.</p></div>
+    <div class="card"><div class="ic">🎥</div><h3>Kayıt al</h3><p>Yolculuğunu oyun içinden video olarak kaydet ve paylaş.</p></div>
+  </div>
+</section>
 
-    <div class="version">● ANDROID UYGULAMASI</div>
+<section>
+  <h2><small>Kurulum</small>Android'e nasıl kurulur?</h2>
+  <ol class="steps" style="margin-top:18px">
+    <li><b>APK'yı indir</b><span>Yukarıdaki yeşil düğmeye dokun.</span></li>
+    <li><b>Dosyayı aç</b><span>İndirilenler klasöründeki <i>app-debug.apk</i> dosyasına dokun.</span></li>
+    <li><b>Bilinmeyen kaynaklara izin ver</b><span>Telefon sorarsa tarayıcın için "Bu kaynaktan yüklemeye izin ver"i aç.</span></li>
+    <li><b>Yükle ve oyna</b><span>Kurulumdan sonra BursaRay 3D simgesine dokun. Hoş geldin!</span></li>
+  </ol>
+  <p class="warn" style="margin-top:16px">⚠️ Uygulama Google Play dışında dağıtıldığı için telefon bir güvenlik uyarısı gösterebilir. Bu normaldir, yalnızca bu sayfadan indirdiğin dosyayı kur.</p>
+</section>
 
-    <!-- KENDİ APK LİNKİNİ BURAYA EKLE -->
-    <a href="https://github.com/propamzagd/E-bubE-ak/raw/refs/heads/main/app-debug.apk"
-       class="download">
-       ↓ APK'YI İNDİR
-    </a>
+<section>
+  <h2><small>Bilgisayar</small>PC'de oynamak</h2>
+  <p class="lead">Tarayıcıda oyna butonuna bas, kurulum gerekmez. Chrome önerilir.</p>
+  <div class="keys">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Yürü</div>
+    <div><kbd>Shift</kbd> Koş</div>
+    <div><kbd>E</kbd> veya <kbd>F</kbd> Etkileşim</div>
+    <div><kbd>Sol tık</kbd> + sürükle: Etrafa bak</div>
+  </div>
+</section>
 
-    <div class="info">
-        <p>▸ <span>Uygulama:</span> BursaRay 3D</p>
-        <p>▸ <span>Platform:</span> Android</p>
-        <p>▸ <span>Dosya:</span> APK</p>
-        <p>▸ <span>Sürüm:</span> 1.5 beta</p>
-    </div>
+<section>
+  <div class="log">
+    <h3>📝 Sürüm 1.5 değişiklik listesi</h3>
+    <ul>
+      <li><b>Yeni:</b> Yılbaşı modu (kar, süslü ağaçlar, ışık telleri, hediyeler, havai fişek, yılbaşı müziği)</li>
+      <li><b>Yeni:</b> Ayarlar penceresine her zaman görünen kapatma düğmesi, menü kaydırma düzeltmesi</li>
+      <li><b>Güvenlik:</b> Emülatör ve klon uygulama engeli, e-posta ile hesap takibi</li>
+      <li><b>İyileştirme:</b> Daha detaylı binalar, arazi ve bitki örtüsü; renk tonu seçenekleri</li>
+      <li><b>Performans:</b> Grafik kalitesine bağlı ayrıntı düzeyi (telefonun yavaşsa Ayarlar'dan düşür)</li>
+    </ul>
+  </div>
+</section>
 
-    <footer>
-        BURSA RAY 3D © 2026
-    </footer>
-
+<footer>
+  <p><b>propamzagd</b> tarafından yapılmıştır 💚</p>
+  <p style="margin-top:6px">Hayran yapımı bir oyundur; Bursa Büyükşehir Belediyesi / BURULAŞ ile resmi bir bağı yoktur.</p>
+  <p style="margin-top:10px">🎆 Mutlu yıllar! <a href="#" id="boom" style="color:var(--gold)">Havai fişek at</a></p>
+</footer>
 </div>
 
+<script>
+// ışık teli
+(function(){var l=document.getElementById('lights'),n=Math.ceil(innerWidth/34);for(var i=0;i<n;i++)l.appendChild(document.createElement('i'));})();
+// kar
+(function(){
+  var c=document.getElementById('snow'),g=c.getContext('2d'),W,H,P=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}
+  rs();addEventListener('resize',rs);
+  var N=Math.min(140,Math.floor(innerWidth/9));
+  for(var i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.4+Math.random()*1.2,a:Math.random()*6.28});
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  (function t(){g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.85)';
+    for(var i=0;i<P.length;i++){var p=P[i];p.y+=p.s;p.a+=.01;p.x+=Math.sin(p.a)*.5;if(p.y>H+5){p.y=-5;p.x=Math.random()*W}
+      g.beginPath();g.arc(p.x,p.y,p.r,0,6.283);g.fill();}
+    requestAnimationFrame(t)})();
+})();
+// havai fişek
+(function(){
+  var c=document.getElementById('fw'),g=c.getContext('2d'),W,H,S=[];
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight;}rs();addEventListener('resize',rs);
+  function burst(x,y){var h=Math.random()*360;for(var i=0;i<70;i++){var a=Math.random()*6.283,v=1+Math.random()*4.5;S.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h:h+Math.random()*30})}}
+  window.fire=function(n){for(var i=0;i<n;i++)setTimeout(function(){burst(W*(.15+Math.random()*.7),H*(.12+Math.random()*.4))},i*350)};
+  (function t(){g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,W,H);g.globalCompositeOperation='lighter';
+    for(var i=S.length-1;i>=0;i--){var p=S[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.985;p.l-=.013;if(p.l<=0){S.splice(i,1);continue}
+      g.fillStyle='hsla('+p.h+',100%,60%,'+p.l+')';g.beginPath();g.arc(p.x,p.y,2,0,6.283);g.fill()}
+    requestAnimationFrame(t)})();
+  document.getElementById('boom').onclick=function(e){e.preventDefault();fire(6)};
+  setTimeout(function(){fire(4)},700);
+})();
+</script>
 </body>
 </html>
